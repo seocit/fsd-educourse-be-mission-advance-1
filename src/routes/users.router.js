@@ -2,13 +2,13 @@ const express = require("express");
 const router = express.Router();
 const {
 	getUsers,
-	addUsers,
 	updateUsers,
 	deleteUsers,
 } = require("../controller/users");
 const { register } = require("../controller/auth.controller");
+const { verifyToken } = require("../middlewares/auth");
 
-router.get("/", getUsers);
+router.get("/", verifyToken, getUsers);
 router.put("/:id", updateUsers);
 router.delete("/:id", deleteUsers);
 
