@@ -5,7 +5,7 @@ const { QueryTypes } = require("sequelize");
 const isValidId = (id) => Number.isInteger(Number(id));
 
 const USER_COLUMNS =
-	"id, profile_photo, full_name, email, phone_number, is_active, created_at, updated_at";
+	"id, profile_photo, username, full_name, email, phone_number, is_active, created_at, updated_at";
 
 const getUsers = async (req, res) => {
 	try {
@@ -33,13 +33,14 @@ const addUsers = async (req, res) => {
 	try {
 		const [id] = await sequelize.query(
 			`INSERT INTO users
-				(profile_photo, full_name, email, phone_number, password, is_active, created_at, updated_at)
+				(profile_photo, username, full_name, email, phone_number, password, is_active, created_at, updated_at)
 			VALUES
-				(:profile_photo, :full_name, :email, :phone_number, :password, :is_active, NOW(), NOW())`,
+				(:profile_photo,:username, :full_name, :email, :phone_number, :password, :is_active, NOW(), NOW())`,
 			{
 				replacements: {
 					profile_photo: req.body.profile_photo || null,
 					full_name: req.body.full_name || null,
+					username: req.body.username || null,
 					email,
 					phone_number: req.body.phone_number || null,
 					password: await bcrypt.hash(password, 10),
@@ -92,6 +93,7 @@ const updateUsers = async (req, res) => {
 			`UPDATE users SET
 				profile_photo = :profile_photo,
 				full_name = :full_name,
+				username = :username
 				email = :email,
 				phone_number = :phone_number,
 				password = :password,
@@ -127,10 +129,9 @@ const deleteUsers = async (req, res) => {
 	}
 
 	try {
-		const [result] = await sequelize.query(
-			"DELETE FROM users WHERE id = :id",
-			{ replacements: { id } },
-		);
+		const [result] = await sequelize.query("DELETE FROM users WHERE id = :id", {
+			replacements: { id },
+		});
 
 		if (result.affectedRows === 0) {
 			return res.status(404).json({ message: "user tidak ditemukan" });

@@ -1,6 +1,7 @@
 const express = require("express");
 
 const categoriesRouter = require("./course_categories.router");
+const authRouter = require("./auth.router");
 const usersRouter = require("./users.router");
 const tutorsRouter = require("./tutors.router");
 const coursesRouter = require("./courses.router");
@@ -13,9 +14,9 @@ const paymentsRouter = require("./payments.router");
 const reviewsRouter = require("./reviews.router");
 
 const router = express.Router();
-
-router.use("/course", categoriesRouter);
+router.use("/auth", authRouter)
 router.use("/users", usersRouter);
+router.use("/course", categoriesRouter);
 router.use("/tutors", tutorsRouter);
 router.use("/courses", coursesRouter);
 router.use("/course-modules", courseModulesRouter);

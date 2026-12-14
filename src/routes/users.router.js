@@ -6,9 +6,9 @@ const {
 	updateUsers,
 	deleteUsers,
 } = require("../controller/users");
+const { register } = require("../controller/auth.controller");
 
 router.get("/", getUsers);
-router.post("/", addUsers);
 router.put("/:id", updateUsers);
 router.delete("/:id", deleteUsers);
 
