@@ -1,18 +1,29 @@
-const { sequelize } = require("../models");
-const { QueryTypes } = require("sequelize");
+const { Course: CourseModel } = require("../models");
+const { QueryTypes, Op } = require("sequelize");
 const slugify = require("slugify");
+const category = require("../models/category");
 
 const makeSlug = (title) => slugify(title, { lower: true, strict: true });
 
 const isValidId = (id) => Number.isInteger(Number(id));
 
 const getCourses = async (req, res) => {
-	try {
-		const courses = await sequelize.query("SELECT * FROM courses", {
-			type: QueryTypes.SELECT,
-		});
+	const { category_id, search, order, direction } = req.query;
 
-		res.status(200).json({
+	const where = {};
+	if(search){
+		where.title = { [Op.like]: `%${search}%`}
+	}
+	if(category_id){
+		where.category_id = category_id
+	}
+
+	try {
+		const courses = await CourseModel.findAll({
+			where,
+			order: order && direction ? [[order, direction]] : undefined
+		});
+		return res.status(200).json({
 			message: "GET courses berhasil dilakukan",
 			data: courses,
 		});
@@ -43,7 +54,7 @@ const addCourses = async (req, res) => {
 					category_id: req.body.category_id || null,
 					tutor_id: req.body.tutor_id || null,
 					price: req.body.price || null,
-					is_active: req.body.is_active ?? true,	
+					is_active: req.body.is_active ?? true,
 				},
 			},
 		);
@@ -148,7 +159,9 @@ const deleteCourses = async (req, res) => {
 		res.status(200).json({ message: "DELETE berhasil dilakukan" });
 	} catch (error) {
 		if (error.name === "SequelizeForeignKeyConstraintError") {
-			return res.status(400).json({ message: "course masih dipakai data lain" });
+			return res
+				.status(400)
+				.json({ message: "course masih dipakai data lain" });
 		}
 		console.error(error);
 		res.status(500).json({ message: "DELETE courses gagal dilakukan" });
