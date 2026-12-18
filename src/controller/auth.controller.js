@@ -1,15 +1,14 @@
 const bcrypt = require("bcrypt");
-const { v4: uuidv4 } = require("uuid")
+const { v4: uuidv4 } = require("uuid");
 
 const jwt = require("jsonwebtoken");
 
 const { User: UserModel } = require("../models");
 const { sendUserVerification } = require("./mailer.controller");
-const { UUIDV4 } = require("sequelize");
+const { where } = require("sequelize");
 
 const register = async (req, res, next) => {
-	
-
+	const userVerifToken = uuidv4();
 
 	try {
 		const {
@@ -30,10 +29,9 @@ const register = async (req, res, next) => {
 			email,
 			phone_number,
 			password: passwordHash,
-            
+			verification_token: userVerifToken,
 		});
-
-        console.log(user)
+		await sendUserVerification(email, userVerifToken);
 
 		return res.status(201).json({
 			message: "User successfully registered",
@@ -51,64 +49,86 @@ const register = async (req, res, next) => {
 	}
 };
 
-const login = async (req, res, next) =>{
+const login = async (req, res, next) => {
 	try {
-
-		const {email,  password} = req.body;
-		const user =  await UserModel.findOne({
-			where: { email }
+		const { email, password } = req.body;
+		const user = await UserModel.findOne({
+			where: { email },
 		});
 
-		if(!user){
+		if (!user) {
 			return res.status(401).json({
 				message: "Invalid email/password",
-				data: null
+				data: null,
 			});
-		};
+		}
 
 		const validPassword = await bcrypt.compare(password, user.password);
 
-		if(!validPassword){
+		if (!validPassword) {
 			return res.status(401).json({
 				message: "Invalid email/password",
-				data: null
+				data: null,
 			});
-		};
+		}
 
 		const token = jwt.sign(
 			{
 				id: user.id,
 				username: user.username,
 				email: user.email,
-				
 			},
 			process.env.JWT_SECRET,
 			{
-				expiresIn: "1h"
-			}
-
+				expiresIn: "1h",
+			},
 		);
 		return res.status(200).json({
 			message: "User successfully logged in",
 			data: {
 				token,
-			}
-		})
-
+			},
+		});
 	} catch (error) {
-		next(error)
+		next(error);
 	}
-}
+};
 
-const userVerification = async(req, res, next) =>{
+const userVerification = async (req, res, next) => {
+	const { verificationToken } = req.query;
+
+	if (!verificationToken) {
+		return res.status(400).json({
+			message: "Verification token is required",
+		});
+	}
+
 	try {
-		
+		const user = await UserModel.findOne({
+			where: { verification_token: verificationToken },
+		});
+		if (user) {
+			await UserModel.update(
+				{
+					is_verified: true,
+				},
+				{
+					where: {
+						verification_token: verificationToken,
+					},
+				},
+			);
+		}
+		return res.status(200).json({
+			message: "User Successfuly verified",
+		});
 	} catch (error) {
-		
+		next(error);
 	}
-}
+};
 
 module.exports = {
 	register,
-	login
+	login,
+	userVerification,
 };

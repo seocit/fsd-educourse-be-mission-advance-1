@@ -12,6 +12,7 @@ const myCoursesRouter = require("./my_courses.router");
 const ordersRouter = require("./orders.router");
 const paymentsRouter = require("./payments.router");
 const reviewsRouter = require("./reviews.router");
+const uploadRouter = require("./upload.router")
 
 const router = express.Router();
 router.use("/auth", authRouter)
@@ -26,5 +27,6 @@ router.use("/my-courses", myCoursesRouter);
 router.use("/orders", ordersRouter);
 router.use("/payments", paymentsRouter);
 router.use("/reviews", reviewsRouter);
+router.use("/upload", uploadRouter )
 
 module.exports = router;
