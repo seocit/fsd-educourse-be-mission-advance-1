@@ -1,10 +1,16 @@
 const bcrypt = require("bcrypt");
+const { v4: uuidv4 } = require("uuid")
 
 const jwt = require("jsonwebtoken");
 
 const { User: UserModel } = require("../models");
+const { sendUserVerification } = require("./mailer.controller");
+const { UUIDV4 } = require("sequelize");
 
 const register = async (req, res, next) => {
+	
+
+
 	try {
 		const {
 			profile_photo,
@@ -91,6 +97,14 @@ const login = async (req, res, next) =>{
 
 	} catch (error) {
 		next(error)
+	}
+}
+
+const userVerification = async(req, res, next) =>{
+	try {
+		
+	} catch (error) {
+		
 	}
 }
 

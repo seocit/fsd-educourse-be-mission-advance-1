@@ -15,8 +15,6 @@ module.exports = {
   },
 
   async down (queryInterface, Sequelize) {
-   
-     
       await queryInterface.removeColumn('Users', "verification_token");
       await queryInterface.removeColumn('Users', "is_verfied");
      
