@@ -24,6 +24,8 @@ module.exports = (sequelize, DataTypes) => {
 			phone_number: DataTypes.STRING,
 			password: DataTypes.STRING,
 			is_active: { type: DataTypes.BOOLEAN, defaultValue: true },
+			verification_token: DataTypes.STRING,
+			is_verified: { type: DataTypes.STRING, defaultValue: false}
 		},
 		{
 			sequelize,

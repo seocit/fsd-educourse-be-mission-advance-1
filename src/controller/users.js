@@ -23,6 +23,26 @@ const getUsers = async (req, res) => {
 	}
 };
 
+const getUserById = async (req, res) => {
+	const { id } =  req.params;
+
+	try {
+		const users = await sequelize.query(`SELECT ${USER_COLUMNS} FROM users WHERE id = :id`, {
+			replacements: { id },
+			type: QueryTypes.SELECT,
+			
+		});
+
+		res.status(200).json({
+			message: "GET users berhasil dilakukan",
+			data: users,
+		});
+	} catch (error) {
+		console.error(error);
+		res.status(500).json({ message: "GET users gagal dilakukan" });
+	}
+};
+
 const addUsers = async (req, res) => {
 	const { email, password } = req.body;
 
@@ -147,4 +167,4 @@ const deleteUsers = async (req, res) => {
 	}
 };
 
-module.exports = { getUsers, addUsers, updateUsers, deleteUsers };
+module.exports = { getUsers, getUserById,addUsers, updateUsers, deleteUsers };
