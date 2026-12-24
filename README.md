@@ -36,6 +36,27 @@
 - Body: `form-data` dengan key `image`
 - File disimpan ke folder `public/images` dengan nama unik (`timestamp-random.ext`).
 
+
+## Daftar Endpoint
+
+| No | Fitur | Method | Endpoint | Keterangan |
+|----|-------|--------|----------|------------|
+| 1 | Register & Enkripsi Password | POST | `/api/auth/register` | Password di-hash dengan bcrypt sebelum disimpan |
+| 2 | Login & JWT | POST | `/api/auth/login` | Cek password dengan bcrypt, mengembalikan JWT (berlaku 1 jam) |
+| 3 | Verifikasi Akun via Email | GET | `/api/auth/user-verification?verificationToken=<token>` | Link dari email; mengubah `is_verified` menjadi `true` |
+| 4 | Middleware JWT (`verifyToken`) | GET | `/api/users` | Wajib header `Authorization: Bearer <token>` |
+| 5 | Middleware JWT (`verifyToken`) | GET | `/api/users/:id` | Wajib header `Authorization: Bearer <token>` |
+| 6 | Filter, Search, Sort | GET | `/api/courses` | Query: `search`, `category_id`, `order`, `direction` |
+| 7 | Upload Image | POST | `/api/upload` | Body `form-data`, key `image`; disimpan di `public/images` |
+
+## Query `GET /api/courses`
+
+| Query | Fungsi |
+|-------|--------|
+| `search` | Cari course berdasarkan judul (`title LIKE %search%`) |
+| `category_id` | Filter course berdasarkan kategori |
+| `order` + `direction` | Urutkan data, contoh: `?order=title&direction=ASC` |
+
 ## Environment Variables (`.env`)
 ```
 SERVER_PORT=3000
